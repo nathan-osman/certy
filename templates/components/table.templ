@@ -1,0 +1,42 @@
+package components
+
+import (
+    "path"
+
+    "github.com/nathan-osman/certy/storage"
+    "github.com/nathan-osman/certy/templates/util"
+)
+
+templ Table(refs []*storage.Ref, prefix string) {
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>Common Name</th>
+                <th>Is CA?</th>
+                <th>Issued</th>
+                <th>Expires</th>
+            </tr>
+        </thead>
+        <tbody>
+            for _, r := range refs {
+                <tr>
+                    <th>
+                        <a href="/{ r.Path }">
+                            { r.X509.Subject.CommonName}
+                        </a>
+                    </th>
+                    <td>
+                        if r.X509.IsCA {
+                            <i class="bi bi-check" />
+                        } else {
+                            <i class="bi bi-x" />
+                        }
+                    </td>
+                    <td>{ r.X509.NotBefore.Format(util.DateFormat) }</td>
+                    <td>{ r.X509.NotAfter.Format(util.DateFormat) }</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <a href={ path.Join(prefix, "new") } class="btn btn-primary">Create New</a>
+}

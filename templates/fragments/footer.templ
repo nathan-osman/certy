@@ -1,0 +1,35 @@
+package fragments
+
+import (
+    "fmt"
+    "runtime"
+	"runtime/debug"
+)
+
+var (
+    buildInfo = fmt.Sprintf(
+        "%s / %s / %s",
+        func() string {
+            v, _ := debug.ReadBuildInfo()
+            return v.GoVersion
+        }(),
+        runtime.GOOS,
+        runtime.GOARCH,
+    )
+)
+
+templ Footer() {
+    <footer class="footer mt-auto bg-body-secondary py-5 text-muted">
+        <div class="container">
+            <div class="row">
+                <div class="col-6">
+                    <i class="bi bi-github" />
+                    <a href="https://github.com/nathan-osman/certy" target="_blank">Certy on GitHub</a>
+                </div>
+                <div class="col-6 text-end">
+                    { buildInfo }
+                </div>
+            </div>
+        </div>
+    </footer>
+}

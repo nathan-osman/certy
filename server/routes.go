@@ -8,6 +8,7 @@ import (
 	"github.com/flosch/pongo2/v6"
 	"github.com/gin-gonic/gin"
 	"github.com/nathan-osman/certy/storage"
+	"github.com/nathan-osman/certy/templates/pages"
 )
 
 var (
@@ -39,10 +40,8 @@ func (s *Server) errorHandler(c *gin.Context, err any) {
 }
 
 func (s *Server) index(c *gin.Context) {
-	c.HTML(http.StatusOK, "index.html", pongo2.Context{
-		"title": "Root Certificates",
-		"desc":  "View root certificates currently managed by Certy",
-		"refs":  s.storage.GetRootCertificates(),
+	c.Render(http.StatusOK, &templRenderer{
+		component: pages.Index(s.storage.GetRootCertificates()),
 	})
 }
 

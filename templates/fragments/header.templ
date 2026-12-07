@@ -1,0 +1,54 @@
+package fragments
+
+templ Header() {
+    <nav class="navbar navbar-expand bg-dark border-bottom border-body" data-bs-theme="dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/static/img/favicon.png" alt="Logo" height="24" class="d-inline-block align-text-top" />
+                Certy
+            </a>
+            <div class="navbar-nav">
+                <div class="nav-item dropdown">
+                    <button
+                        class="btn btn-dark dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                    >
+                        <i class="bi bi-sun" />
+                        &nbsp; / &nbsp;
+                        <i class="bi bi-moon" />
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a
+                                class="dropdown-item certy-toggle d-flex gap-2 align-items-center"
+                                data-certy-toggle="auto"
+                            >
+                                <i class="bi bi-stars" />
+                                Auto
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                class="dropdown-item certy-toggle d-flex gap-2 align-items-center"
+                                data-certy-toggle="light"
+                            >
+                                <i class="bi bi-sun" />
+                                Light
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                class="dropdown-item certy-toggle d-flex gap-2 align-items-center"
+                                data-certy-toggle="dark"
+                            >
+                                <i class="bi bi-moon" />
+                                Dark
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+}

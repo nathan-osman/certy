@@ -1,0 +1,18 @@
+package pages
+
+import (
+    "github.com/nathan-osman/certy/storage"
+    "github.com/nathan-osman/certy/templates/components"
+)
+
+templ Index(refs []*storage.Ref) {
+    @Base(
+        "Root Certificates",
+        "View root certificates currently managed by Certy",
+    ) {
+        <p class="text-muted">
+            Root certificates form the basis of trust. When properly installed, these certificates and any others signed by them are implicitly trusted by a device.
+        </p>
+        @components.Table(refs, "")
+    }
+}

@@ -1,0 +1,16 @@
+package fragments
+
+templ Title(title, desc string) {
+    <div class="bg-body-secondary p-4">
+        <div class="container">
+            if true {
+                <div class="alert alert-warning">
+                    <strong>Note:</strong> DEBUG mode is enabled.
+                    This should only be used for development and not in production.
+                </div>
+            }
+            <h1>{ title }</h1>
+            <p>{ desc }</p>
+        </div>
+    </div>
+}

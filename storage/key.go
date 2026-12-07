@@ -1,32 +1,115 @@
 package storage
 
 import (
+	"crypto"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"os"
 )
+
+const (
+	KeyTypeRSA   = "rsa"
+	KeyTypeECDSA = "ecdsa"
+)
+
+// KeyParams holds parameters for a private key.
+type KeyParams struct {
+	Type  string
+	Bits  int
+	Curve string
+}
+
+func (k *KeyParams) String() string {
+	switch k.Type {
+	case KeyTypeRSA:
+		return fmt.Sprintf("RSA %d-bit", k.Bits)
+	case KeyTypeECDSA:
+		return fmt.Sprintf("ECDSA %s", k.Curve)
+	default:
+		return "unknown"
+	}
+}
 
 const (
 	typePrivateKey = "PRIVATE KEY"
 	typePublicKey  = "PUBLIC KEY"
 
 	filenamePrivateKey = "key.pem"
+
+	curveP384 = "P-384"
 )
 
 var (
+	errInvalidCurve   = errors.New("invalid elliptic curve")
 	errNotAPrivateKey = errors.New("file is not a PKCS#8 private key")
-	errNotAnRSAKey    = errors.New("file is not an RSA private key")
+	errInvalidKeyType = errors.New("file is not an RSA or ECDSA private key")
 )
 
-func generatePrivateKey(filename string, bits int) (*rsa.PrivateKey, error) {
-	p, err := rsa.GenerateKey(rand.Reader, bits)
+type storageKey struct {
+	privateKey crypto.PrivateKey
+	params     *KeyParams
+}
+
+func (s *storageKey) Public() crypto.PublicKey {
+	// Note: all private key types in the standard library implement Public()
+	return s.privateKey.(interface{ Public() crypto.PublicKey }).Public()
+}
+
+func generateRSAPrivateKey(params *KeyParams) (*storageKey, error) {
+	p, err := rsa.GenerateKey(rand.Reader, params.Bits)
 	if err != nil {
 		return nil, err
 	}
-	b, err := x509.MarshalPKCS8PrivateKey(p)
+	return &storageKey{
+		privateKey: p,
+		params: &KeyParams{
+			Type: KeyTypeRSA,
+			Bits: params.Bits,
+		},
+	}, nil
+}
+
+func generateECDSAPrivateKey(params *KeyParams) (*storageKey, error) {
+	var c elliptic.Curve
+	switch params.Curve {
+	case curveP384:
+		c = elliptic.P384()
+	default:
+		return nil, errInvalidCurve
+	}
+	p, err := ecdsa.GenerateKey(c, rand.Reader)
+	if err != nil {
+		return nil, err
+	}
+	return &storageKey{
+		privateKey: p,
+		params: &KeyParams{
+			Type:  KeyTypeECDSA,
+			Curve: c.Params().Name,
+		},
+	}, nil
+}
+
+func generatePrivateKey(filename string, params *KeyParams) (*storageKey, error) {
+	var (
+		k   *storageKey
+		err error
+	)
+	switch params.Type {
+	case KeyTypeRSA:
+		k, err = generateRSAPrivateKey(params)
+	case KeyTypeECDSA:
+		k, err = generateECDSAPrivateKey(params)
+	default:
+		return nil, errors.New("invalid key type specified")
+	}
+	b, err := x509.MarshalPKCS8PrivateKey(k.privateKey)
 	if err != nil {
 		return nil, err
 	}
@@ -42,10 +125,30 @@ func generatePrivateKey(filename string, bits int) (*rsa.PrivateKey, error) {
 	if _, err := f.Write(block); err != nil {
 		return nil, err
 	}
-	return p, nil
+	return k, nil
 }
 
-func loadPrivateKey(filename string) (*rsa.PrivateKey, error) {
+func loadRSAPrivateKey(k *rsa.PrivateKey) *storageKey {
+	return &storageKey{
+		privateKey: k,
+		params: &KeyParams{
+			Type: KeyTypeRSA,
+			Bits: k.Size() * 8,
+		},
+	}
+}
+
+func loadECDSAPrivateKey(k *ecdsa.PrivateKey) *storageKey {
+	return &storageKey{
+		privateKey: k,
+		params: &KeyParams{
+			Type:  KeyTypeECDSA,
+			Curve: k.Curve.Params().Name,
+		},
+	}
+}
+
+func loadPrivateKey(filename string) (*storageKey, error) {
 	b, err := os.ReadFile(filename)
 	if err != nil {
 		return nil, err
@@ -58,9 +161,12 @@ func loadPrivateKey(filename string) (*rsa.PrivateKey, error) {
 	if err != nil {
 		return nil, err
 	}
-	v, ok := k.(*rsa.PrivateKey)
-	if !ok {
-		return nil, errNotAnRSAKey
+	switch v := k.(type) {
+	case *rsa.PrivateKey:
+		return loadRSAPrivateKey(v), nil
+	case *ecdsa.PrivateKey:
+		return loadECDSAPrivateKey(v), nil
+	default:
+		return nil, errInvalidKeyType
 	}
-	return v, err
 }

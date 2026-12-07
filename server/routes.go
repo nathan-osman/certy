@@ -63,7 +63,8 @@ func (s *Server) certNew(c *gin.Context, p string) {
 	var (
 		cert *storage.Certificate
 		form = &storage.CreateCertificateParams{
-			KeySize: 2048,
+			KeyType: storage.KeyTypeRSA,
+			KeyBits: 2048,
 		}
 	)
 	if p != "" {

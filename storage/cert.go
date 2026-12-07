@@ -1,8 +1,8 @@
 package storage
 
 import (
+	"crypto"
 	"crypto/rand"
-	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/hex"
@@ -145,8 +145,8 @@ func (s *Storage) getCert(vPath string) (*storageCert, error) {
 func (s *Storage) createCertificate(
 	dir string,
 	template, parent *x509.Certificate,
-	publicKey *rsa.PublicKey,
-	privateKey *rsa.PrivateKey,
+	publicKey crypto.PublicKey,
+	privateKey crypto.PrivateKey,
 ) error {
 	c, err := x509.CreateCertificate(
 		rand.Reader,

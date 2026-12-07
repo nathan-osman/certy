@@ -48,12 +48,10 @@
             {% if cert.X509.IsCA %}yes{% else %}no{% endif %}
           </td>
         </tr>
-        {% if cert.PrivateKey %}
+        {% if cert.KeyParams %}
           <tr>
-            <th>Key size:</th>
-            <td>
-              {{ cert.PrivateKey.Size }} bits
-            </td>
+            <th>Key type:</th>
+            <td>{{ cert.KeyParams }}</td>
           </tr>
         {% endif %}
         <tr>

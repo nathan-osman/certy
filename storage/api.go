@@ -1,7 +1,6 @@
 package storage
 
 import (
-	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
@@ -24,11 +23,6 @@ type Ref struct {
 	X509 *x509.Certificate
 }
 
-// Private key holds information about a certificate's private key.
-type PrivateKey struct {
-	Size int
-}
-
 // Certificate represents an X.509 certificate in a format suitable for
 // rendering to templates.
 type Certificate struct {
@@ -38,7 +32,7 @@ type Certificate struct {
 	Fingerprint string
 	X509        *x509.Certificate
 	Children    []*Ref
-	PrivateKey  *PrivateKey
+	KeyParams   *KeyParams
 }
 
 // IsExpired indicates whether the certificate is expired or not.
@@ -56,7 +50,7 @@ func (c *Certificate) MaySign() bool {
 // CanSign indicates whether this certificate has the ability to sign others
 // (a private key exists on disk).
 func (c *Certificate) CanSign() bool {
-	return c.MaySign() && c.PrivateKey != nil
+	return c.MaySign() && c.KeyParams != nil
 }
 
 // KeyUsage provides a human-friendly list of possible uses.
@@ -112,7 +106,7 @@ func childList(m map[string]*storageCert) []*Ref {
 	return children
 }
 
-func convertCert(cert *storageCert, key *rsa.PrivateKey) *Certificate {
+func convertCert(cert *storageCert, key *storageKey) *Certificate {
 	c := &Certificate{
 		ID:          cert.id,
 		Path:        cert.vPath,
@@ -122,9 +116,7 @@ func convertCert(cert *storageCert, key *rsa.PrivateKey) *Certificate {
 		Children:    childList(cert.children),
 	}
 	if key != nil {
-		c.PrivateKey = &PrivateKey{
-			Size: key.Size() * 8,
-		}
+		c.KeyParams = key.params
 	}
 	return c
 }
@@ -144,7 +136,7 @@ func (s *Storage) GetCertificate(certPath string) (*Certificate, error) {
 	if err != nil {
 		return nil, err
 	}
-	var key *rsa.PrivateKey
+	var key *storageKey
 	if c.hasKey {
 		k, err := loadPrivateKey(filepath.Join(c.fPath, filenamePrivateKey))
 		if err != nil {
@@ -321,7 +313,7 @@ func (s *Storage) ExportPublicKeyPEM(certPath string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	b, err := x509.MarshalPKIXPublicKey(&k.PublicKey)
+	b, err := x509.MarshalPKIXPublicKey(k.Public())
 	if err != nil {
 		return nil, err
 	}
@@ -365,7 +357,9 @@ type CreateCertificateParams struct {
 	ClientAuth         bool
 	ServerAuth         bool
 	SANs               string
-	KeySize            int
+	KeyType            string
+	KeyBits            int
+	KeyCurve           string
 }
 
 // CreateCertificate creates a new certificate & private key. The newly
@@ -411,7 +405,11 @@ func (s *Storage) CreateCertificate(
 	// Generate a new private key
 	k, err := generatePrivateKey(
 		filepath.Join(d, filenamePrivateKey),
-		params.KeySize,
+		&KeyParams{
+			Type:  params.KeyType,
+			Bits:  params.KeyBits,
+			Curve: params.KeyCurve,
+		},
 	)
 	if err != nil {
 		return nil, err
@@ -517,12 +515,13 @@ func (s *Storage) CreateCertificate(
 	}
 
 	// FINALLY, create the actual certificate
+	// (note that all private keys in the standard library implement Public())
 	if err := s.createCertificate(
 		d,
 		cert,
 		parentCert,
-		&k.PublicKey,
-		certPrivateKey,
+		k.Public(),
+		certPrivateKey.privateKey,
 	); err != nil {
 		return nil, err
 	}

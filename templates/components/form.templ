@@ -1,0 +1,92 @@
+package components
+
+import "github.com/nathan-osman/certy/templates/util"
+
+type FieldParams struct {
+	Form        any
+	Type        string
+	Name        string
+	Label       string
+	Placeholder string
+	Help        string
+	Required    bool
+	Autofocus   bool
+}
+
+templ label(params *FieldParams) {
+	<label for={ params.Name } class="form-label">
+		{ params.Label }:
+		if params.Required {
+			<span class="badge text-bg-secondary small">required</span>
+		}
+	</label>
+}
+
+templ Input(params *FieldParams) {
+	<div class="mb-3">
+		@label(params)
+		<input
+			type={ params.Type }
+			name={ params.Name }
+			id={ params.Name }
+			placeholder={ params.Placeholder }
+			value={ util.Field(params.Form, params.Name) }
+			class="form-control"
+			autofocus?={ params.Autofocus }
+		/>
+	</div>
+}
+
+templ Duration(params *FieldParams) {
+	{{ params.Placeholder = "e.g. 3y, 4w, 90d, etc." }}
+	@Input(params)
+}
+
+templ Domains(params *FieldParams) {
+	{{
+		params.Placeholder = "e.g. a.com, www.a.com, etc."
+		params.Help = "Most HTTP clients require all valid domain names to be listed here"
+	}}
+	@Input(params)
+}
+
+templ Checkbox(params *FieldParams) {
+	<div class="form-check">
+		<input
+			type="checkbox"
+			name={ params.Name }
+			id={ params.Name }
+			value="true"
+			class="form-check-input"
+			checked?={ util.Field(params.Form, params.Name) != "" }
+		/>
+		<label class="form-check-label" for={ params.Name }>
+			{ params.Label }
+		</label>
+	</div>
+}
+
+type SelectOption struct {
+	Value string
+	Label string
+}
+
+templ Select(params *FieldParams, options []*SelectOption) {
+	{{ var selectedOption = util.Field(params.Form, params.Name) }}
+	<div class="mb-3">
+		@label(params)
+		<select
+			name={ params.Name }
+			class="form-select"
+		>
+			for _, o := range options {
+				<option
+					value={ o.Value }
+					selected?={ selectedOption == o.Value }
+				>
+					{ o.Label }
+				</option>
+			}
+		</select>
+	</div>
+}

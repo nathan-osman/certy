@@ -1,0 +1,12 @@
+package pages
+
+templ Form(title, desc string) {
+	@Base(title, desc) {
+		<form method="post">
+			{ children... }
+			<button type="submit" class="btn btn-primary">
+				Submit
+			</button>
+		</form>
+	}
+}

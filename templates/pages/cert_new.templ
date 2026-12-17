@@ -13,8 +13,13 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 		}
 	}}
 	@Form(
-		"New Certificate",
-		desc,
+		&FormParams{
+			BaseParams: &BaseParams{
+				Title: "New Certificate",
+				Desc:  desc,
+			},
+			Form: form,
+		},
 	) {
 		<div class="row g-4 mb-4">
 			<div class="col-md-4">
@@ -23,7 +28,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 					<div class="card-body">
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "CommonName",
 								Label:       "Common name",
 								Placeholder: placeholder,
@@ -33,7 +37,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Duration(
 							&components.FieldParams{
-								Form:     form,
 								Name:     "Validity",
 								Label:    "Validity",
 								Required: true,
@@ -41,7 +44,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Select(
 							&components.FieldParams{
-								Form:     form,
 								Name:     "KeyType",
 								Label:    "Key type",
 								Required: true,
@@ -53,7 +55,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Input(
 							&components.FieldParams{
-								Form:  form,
 								Type:  "number",
 								Name:  "KeyBits",
 								Label: "Key bits",
@@ -62,7 +63,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Select(
 							&components.FieldParams{
-								Form:  form,
 								Name:  "KeyCurve",
 								Label: "Key curve",
 								Help:  "Only used by ECDSA keys",
@@ -82,7 +82,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 					<div class="card-body">
 						@components.Domains(
 							&components.FieldParams{
-								Form:  form,
 								Name:  "SANs",
 								Label: "SANs (Subject Alternative Names)",
 							},
@@ -91,14 +90,12 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						if cert == nil || len(cert.Parents) == 0 || cert.X509.MaxPathLen != 0 {
 							@components.Checkbox(
 								&components.FieldParams{
-									Form:  form,
 									Name:  "CanSign",
 									Label: "Can sign certificates (Certificate Authority)",
 								},
 							)
 							@components.Checkbox(
 								&components.FieldParams{
-									Form:  form,
 									Name:  "AllowChaining",
 									Label: "Allow chaining (signing intermediates)",
 								},
@@ -107,21 +104,18 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						}
 						@components.Checkbox(
 							&components.FieldParams{
-								Form:  form,
 								Name:  "CodeSigning",
 								Label: "Code signing",
 							},
 						)
 						@components.Checkbox(
 							&components.FieldParams{
-								Form:  form,
 								Name:  "ClientAuth",
 								Label: "Client auth",
 							},
 						)
 						@components.Checkbox(
 							&components.FieldParams{
-								Form:  form,
 								Name:  "ServerAuth",
 								Label: "Server auth",
 							},
@@ -135,7 +129,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 					<div class="card-body">
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "Organization",
 								Label:       "Organization",
 								Placeholder: "e.g. Your Name or MyCompany Ltd.",
@@ -143,7 +136,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "OrganizationalUnit",
 								Label:       "Organizational unit",
 								Placeholder: "e.g. Research Division",
@@ -151,7 +143,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "Country",
 								Label:       "Country code",
 								Placeholder: "e.g. US, CA, etc.",
@@ -159,7 +150,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "Province",
 								Label:       "Province or State",
 								Placeholder: "e.g. Alberta, Alaska, etc.",
@@ -167,7 +157,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "Locality",
 								Label:       "City",
 								Placeholder: "e.g. Atlanta, Toronto, etc.",
@@ -175,7 +164,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "StreetAddress",
 								Label:       "Street address",
 								Placeholder: "e.g. 1234 Park Way",
@@ -183,7 +171,6 @@ templ CertNew(form any, desc string, cert *storage.Certificate) {
 						)
 						@components.Input(
 							&components.FieldParams{
-								Form:        form,
 								Name:        "PostalCode",
 								Label:       "Postal or zip code",
 								Placeholder: "e.g. 12345",

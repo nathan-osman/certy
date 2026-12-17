@@ -3,7 +3,6 @@ package components
 import "github.com/nathan-osman/certy/templates/util"
 
 type FieldParams struct {
-	Form        any
 	Type        string
 	Name        string
 	Label       string
@@ -36,7 +35,7 @@ templ Input(params *FieldParams) {
 			name={ params.Name }
 			id={ params.Name }
 			placeholder={ params.Placeholder }
-			value={ util.Field(params.Form, params.Name) }
+			value={ util.Field(ctx, params.Name) }
 			class="form-control"
 			autofocus?={ params.Autofocus }
 		/>
@@ -65,7 +64,7 @@ templ Checkbox(params *FieldParams) {
 			id={ params.Name }
 			value="true"
 			class="form-check-input"
-			checked?={ util.Field(params.Form, params.Name) != "" }
+			checked?={ util.Field(ctx, params.Name) != "" }
 		/>
 		<label class="form-check-label" for={ params.Name }>
 			{ params.Label }
@@ -79,7 +78,7 @@ type SelectOption struct {
 }
 
 templ Select(params *FieldParams, options []*SelectOption) {
-	{{ var selectedOption = util.Field(params.Form, params.Name) }}
+	{{ selectedOption := util.Field(ctx, params.Name) }}
 	<div class="mb-3">
 		@label(params)
 		<select

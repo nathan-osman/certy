@@ -1,14 +1,27 @@
 package pages
 
-import "github.com/nathan-osman/certy/templates/fragments"
+import (
+	"context"
 
-templ Base(title, desc string) {
+	"github.com/nathan-osman/certy/storage"
+	"github.com/nathan-osman/certy/templates/fragments"
+	"github.com/nathan-osman/certy/templates/util"
+)
+
+type BaseParams struct {
+	Title string
+	Desc  string
+	Cert  *storage.Certificate
+}
+
+templ Base(params *BaseParams) {
+	{{ ctx = context.WithValue(ctx, util.CertKey{}, params.Cert) }}
 	<!DOCTYPE html>
 	<html lang="en" data-bs-theme="dark">
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-			<title>{ title } - Certy</title>
+			<title>{ params.Title } - Certy</title>
 			<link rel="shortcut icon" href="/static/img/favicon.png"/>
 			<link rel="stylesheet" href="/static/css/bootstrap.min.css"/>
 			<link rel="stylesheet" href="/static/icons/bootstrap-icons.min.css"/>
@@ -16,7 +29,7 @@ templ Base(title, desc string) {
 		</head>
 		<body class="d-flex flex-column vh-100">
 			@fragments.Header()
-			@fragments.Title(title, desc)
+			@fragments.Title(params.Title, params.Desc)
 			<div class="flex-shrink-0 container mb-5 p-3">
 				{ children... }
 			</div>

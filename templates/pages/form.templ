@@ -1,7 +1,19 @@
 package pages
 
-templ Form(title, desc string) {
-	@Base(title, desc) {
+import (
+	"context"
+
+	"github.com/nathan-osman/certy/templates/util"
+)
+
+type FormParams struct {
+	*BaseParams
+	Form any
+}
+
+templ Form(params *FormParams) {
+	{{ ctx = context.WithValue(ctx, util.FormKey{}, params.Form) }}
+	@Base(params.BaseParams) {
 		<form method="post">
 			{ children... }
 			<button type="submit" class="btn btn-primary">

@@ -1,7 +1,12 @@
 package pages
 
 templ Error(title, desc, msg, stack string) {
-	@Base(title, desc) {
+	@Base(
+		&BaseParams{
+			Title: title,
+			Desc:  desc,
+		},
+	) {
 		<p>
 			More detailed information about the error is shown below:
 		</p>

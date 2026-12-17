@@ -1,0 +1,15 @@
+package pages
+
+templ Error(title, desc, msg, stack string) {
+	@Base(title, desc) {
+		<p>
+			More detailed information about the error is shown below:
+		</p>
+		<div class="text-danger">
+			<p>
+				<strong>Error:</strong> { msg }
+			</p>
+			<pre>{ stack }</pre>
+		</div>
+	}
+}

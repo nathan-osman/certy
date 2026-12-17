@@ -30,11 +30,13 @@ func (s *Server) errorHandler(c *gin.Context, err any) {
 	case error:
 		msg = v.Error()
 	}
-	c.HTML(http.StatusInternalServerError, "error.html", pongo2.Context{
-		"title": "Something Went Wrong",
-		"desc":  "An error was encountered while trying to display the page",
-		"msg":   msg,
-		"stack": captureStack(),
+	c.Render(http.StatusInternalServerError, &templRenderer{
+		component: pages.Error(
+			"Something Went Wrong",
+			"An error was encountered while trying to display the page",
+			msg,
+			captureStack(),
+		),
 	})
 	c.Abort()
 }

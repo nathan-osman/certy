@@ -1,0 +1,197 @@
+package pages
+
+import (
+	"github.com/nathan-osman/certy/storage"
+	"github.com/nathan-osman/certy/templates/components"
+)
+
+templ CertNew(form any, desc string, cert *storage.Certificate) {
+	{{
+		var placeholder = "e.g. Intermediate CA, www.example.com"
+		if cert == nil {
+			placeholder = "e.g. John Smith's Root CA"
+		}
+	}}
+	@Form(
+		"New Certificate",
+		desc,
+	) {
+		<div class="row g-4 mb-4">
+			<div class="col-md-4">
+				<div class="card h-100">
+					<div class="card-header">Basic</div>
+					<div class="card-body">
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "CommonName",
+								Label:       "Common name",
+								Placeholder: placeholder,
+								Required:    true,
+								Autofocus:   true,
+							},
+						)
+						@components.Duration(
+							&components.FieldParams{
+								Form:     form,
+								Name:     "Validity",
+								Label:    "Validity",
+								Required: true,
+							},
+						)
+						@components.Select(
+							&components.FieldParams{
+								Form:     form,
+								Name:     "KeyType",
+								Label:    "Key type",
+								Required: true,
+							},
+							[]*components.SelectOption{
+								{Value: "rsa", Label: "RSA"},
+								{Value: "ecdsa", Label: "ECDSA"},
+							},
+						)
+						@components.Input(
+							&components.FieldParams{
+								Form:  form,
+								Type:  "number",
+								Name:  "KeyBits",
+								Label: "Key bits",
+								Help:  "Only used by RSA keys",
+							},
+						)
+						@components.Select(
+							&components.FieldParams{
+								Form:  form,
+								Name:  "KeyCurve",
+								Label: "Key curve",
+								Help:  "Only used by ECDSA keys",
+							},
+							[]*components.SelectOption{
+								{Value: storage.KeyCurveP256, Label: "P-256"},
+								{Value: storage.KeyCurveP384, Label: "P-384"},
+								{Value: storage.KeyCurveP521, Label: "P-521"},
+							},
+						)
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="card h-100">
+					<div class="card-header">Extensions</div>
+					<div class="card-body">
+						@components.Domains(
+							&components.FieldParams{
+								Form:  form,
+								Name:  "SANs",
+								Label: "SANs (Subject Alternative Names)",
+							},
+						)
+						<div class="h6">Key Usage</div>
+						if cert == nil || len(cert.Parents) == 0 || cert.X509.MaxPathLen != 0 {
+							@components.Checkbox(
+								&components.FieldParams{
+									Form:  form,
+									Name:  "CanSign",
+									Label: "Can sign certificates (Certificate Authority)",
+								},
+							)
+							@components.Checkbox(
+								&components.FieldParams{
+									Form:  form,
+									Name:  "AllowChaining",
+									Label: "Allow chaining (signing intermediates)",
+								},
+							)
+							<hr/>
+						}
+						@components.Checkbox(
+							&components.FieldParams{
+								Form:  form,
+								Name:  "CodeSigning",
+								Label: "Code signing",
+							},
+						)
+						@components.Checkbox(
+							&components.FieldParams{
+								Form:  form,
+								Name:  "ClientAuth",
+								Label: "Client auth",
+							},
+						)
+						@components.Checkbox(
+							&components.FieldParams{
+								Form:  form,
+								Name:  "ServerAuth",
+								Label: "Server auth",
+							},
+						)
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="card h-100">
+					<div class="card-header">Optional Information</div>
+					<div class="card-body">
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "Organization",
+								Label:       "Organization",
+								Placeholder: "e.g. Your Name or MyCompany Ltd.",
+							},
+						)
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "OrganizationalUnit",
+								Label:       "Organizational unit",
+								Placeholder: "e.g. Research Division",
+							},
+						)
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "Country",
+								Label:       "Country code",
+								Placeholder: "e.g. US, CA, etc.",
+							},
+						)
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "Province",
+								Label:       "Province or State",
+								Placeholder: "e.g. Alberta, Alaska, etc.",
+							},
+						)
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "Locality",
+								Label:       "City",
+								Placeholder: "e.g. Atlanta, Toronto, etc.",
+							},
+						)
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "StreetAddress",
+								Label:       "Street address",
+								Placeholder: "e.g. 1234 Park Way",
+							},
+						)
+						@components.Input(
+							&components.FieldParams{
+								Form:        form,
+								Name:        "PostalCode",
+								Label:       "Postal or zip code",
+								Placeholder: "e.g. 12345",
+							},
+						)
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}

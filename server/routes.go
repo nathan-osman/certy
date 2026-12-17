@@ -64,8 +64,9 @@ func (s *Server) certNew(c *gin.Context, p string) {
 	var (
 		cert *storage.Certificate
 		form = &storage.CreateCertificateParams{
-			KeyType: storage.KeyTypeRSA,
-			KeyBits: 2048,
+			KeyType:  storage.KeyTypeRSA,
+			KeyBits:  2048,
+			KeyCurve: storage.KeyCurveP384,
 		}
 	)
 	if p != "" {
@@ -112,12 +113,8 @@ func (s *Server) certNew(c *gin.Context, p string) {
 	} else {
 		desc = "Create a new root certificate"
 	}
-	c.HTML(http.StatusOK, "cert_new.html", pongo2.Context{
-		"title": "New Certificate",
-		"desc":  desc,
-		"cert":  cert,
-		"form":  form,
-		"page":  "New Certificate",
+	c.Render(http.StatusOK, &templRenderer{
+		component: pages.CertNew(form, desc, cert),
 	})
 }
 

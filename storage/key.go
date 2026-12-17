@@ -16,6 +16,10 @@ import (
 const (
 	KeyTypeRSA   = "rsa"
 	KeyTypeECDSA = "ecdsa"
+
+	KeyCurveP256 = "P-256"
+	KeyCurveP384 = "P-384"
+	KeyCurveP521 = "P-521"
 )
 
 // KeyParams holds parameters for a private key.
@@ -41,8 +45,6 @@ const (
 	typePublicKey  = "PUBLIC KEY"
 
 	filenamePrivateKey = "key.pem"
-
-	curveP384 = "P-384"
 )
 
 var (
@@ -78,8 +80,12 @@ func generateRSAPrivateKey(params *KeyParams) (*storageKey, error) {
 func generateECDSAPrivateKey(params *KeyParams) (*storageKey, error) {
 	var c elliptic.Curve
 	switch params.Curve {
-	case curveP384:
+	case KeyCurveP256:
+		c = elliptic.P256()
+	case KeyCurveP384:
 		c = elliptic.P384()
+	case KeyCurveP521:
+		c = elliptic.P521()
 	default:
 		return nil, errInvalidCurve
 	}

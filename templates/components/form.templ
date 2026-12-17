@@ -22,6 +22,12 @@ templ label(params *FieldParams) {
 	</label>
 }
 
+templ help(params *FieldParams) {
+	if params.Help != "" {
+		<div class="form-text">{ params.Help }</div>
+	}
+}
+
 templ Input(params *FieldParams) {
 	<div class="mb-3">
 		@label(params)
@@ -34,6 +40,7 @@ templ Input(params *FieldParams) {
 			class="form-control"
 			autofocus?={ params.Autofocus }
 		/>
+		@help(params)
 	</div>
 }
 
@@ -88,5 +95,6 @@ templ Select(params *FieldParams, options []*SelectOption) {
 				</option>
 			}
 		</select>
+		@help(params)
 	</div>
 }

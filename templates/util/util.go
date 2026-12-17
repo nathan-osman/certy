@@ -20,6 +20,5 @@ func Field(v any, name string) string {
 	if vV.Kind() != reflect.Struct {
 		return ""
 	}
-	vV = vV.FieldByName(name)
-	return fmt.Sprintf("%s", vV.Interface())
+	return fmt.Sprint(vV.FieldByName(name).Interface())
 }

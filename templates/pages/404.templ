@@ -1,0 +1,19 @@
+package pages
+
+templ Error404() {
+	@Base(
+		&BaseParams{
+			Title: "Page Not Found",
+			Desc:  "The page you are attempting to view does not exist",
+		},
+	) {
+		<div class="display-1 mb-4">
+			<i class="bi bi-file-earmark-x"></i>
+			<i class="bi bi-arrow-left"></i>
+			<i class="bi bi-globe"></i>
+		</div>
+		<p>
+			Please visit the home page and try navigating to your desired page from there.
+		</p>
+	}
+}

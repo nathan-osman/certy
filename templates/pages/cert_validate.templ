@@ -1,0 +1,62 @@
+package pages
+
+import "github.com/nathan-osman/certy/storage"
+
+templ CertValidate(cert *storage.Certificate, results []*storage.ValidationResult) {
+	@Base(&BaseParams{
+		Title: "Validation Results",
+		Desc:  "The results of your certificate validation are shown below",
+	}) {
+		<div class="row">
+			<div class="col-lg-4 col-sm-6">
+				<div class="d-flex flex-column align-items-center">
+					for i,r :=range results {
+						if i != 0 {
+							<div class="display-6">
+								<i class="bi bi-arrow-down"></i>
+							</div>
+						}
+						<div
+							class={
+								"card w-100 my-3",
+								templ.KV("border-danger", r.Err != ""),
+								templ.KV("border-success", r.Err == ""),
+							}
+						>
+							<div class="d-flex align-items-center">
+								<div class="display-5 ps-2">
+									<i class="bi bi-shield-shaded"></i>
+								</div>
+								<div class="card-body">
+									<h5 class="card-title">{ r.X509.Subject.CommonName }</h5>
+									<h6 class="card-subtitle text-body-secondary">
+										if i == 0 {
+											Root Certificate
+										} else if i + 1 == len(results) {
+											Leaf Certificate
+										} else {
+											Intermediate CA Certificate
+										}
+									</h6>
+								</div>
+							</div>
+							<div class="card-footer">
+								if r.Err != "" {
+									<span class="text-danger">
+										<i class="bi bi-x-circle-fill"></i>
+										<strong>Error:</strong> { r.Err }
+									</span>
+								} else {
+									<span class="text-success">
+										<i class="bi bi-check-circle-fill"></i>
+										Certificate is valid
+									</span>
+								}
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+	}
+}

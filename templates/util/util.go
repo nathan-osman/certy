@@ -33,5 +33,9 @@ func Field(ctx context.Context, name string) string {
 	if vV.Kind() != reflect.Struct {
 		return ""
 	}
-	return fmt.Sprint(vV.FieldByName(name).Interface())
+	vField := vV.FieldByName(name)
+	if vField.Kind() == reflect.Bool && !vField.Interface().(bool) {
+		return ""
+	}
+	return fmt.Sprint(vField.Interface())
 }

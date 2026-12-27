@@ -1,21 +1,14 @@
 package pages
 
-import (
-	"context"
-
-	"github.com/nathan-osman/certy/storage"
-	"github.com/nathan-osman/certy/templates/fragments"
-	"github.com/nathan-osman/certy/templates/util"
-)
+import "github.com/nathan-osman/certy/templates/fragments"
 
 type BaseParams struct {
 	Title string
 	Desc  string
-	Cert  *storage.Certificate
+	Page  string
 }
 
 templ Base(params *BaseParams) {
-	{{ ctx = context.WithValue(ctx, util.CertKey{}, params.Cert) }}
 	<!DOCTYPE html>
 	<html lang="en" data-bs-theme="dark">
 		<head>
@@ -31,6 +24,7 @@ templ Base(params *BaseParams) {
 			@fragments.Header()
 			@fragments.Title(params.Title, params.Desc)
 			<div class="flex-shrink-0 container mb-5 p-3">
+				@fragments.Breadcrumbs(params.Page)
 				{ children... }
 			</div>
 			@fragments.Footer()

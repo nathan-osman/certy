@@ -35,6 +35,11 @@ type Certificate struct {
 	KeyParams   *KeyParams
 }
 
+// String returns the name of the certificate.
+func (c *Certificate) String() string {
+	return c.X509.Subject.CommonName
+}
+
 // IsExpired indicates whether the certificate is expired or not.
 func (c *Certificate) IsExpired() bool {
 	return c.X509.NotAfter.Before(time.Now())

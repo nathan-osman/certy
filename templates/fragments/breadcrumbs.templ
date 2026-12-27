@@ -1,0 +1,31 @@
+package fragments
+
+import "github.com/nathan-osman/certy/templates/util"
+
+templ Breadcrumbs(page string) {
+	{{ cert := util.Cert(ctx) }}
+	if cert != nil {
+		<div class="mb-4">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><i class="bi bi-house-fill"></i></li>
+				for _, c := range cert.Parents {
+					<li class="breadcrumb-item">
+						<a href={ "/" + c.Path }>
+							{ c.X509.Subject.CommonName }
+						</a>
+					</li>
+				}
+				if page != "" {
+					<li class="breadcrumb-item">
+						<a href="/{{ cert.Path }}">
+							{ cert.String() }
+						</a>
+					</li>
+					<li class="breadcrumb-item active">{ page }</li>
+				} else {
+					<li class="breadcrumb-item active">{ cert.String() }</li>
+				}
+			</ol>
+		</div>
+	}
+}

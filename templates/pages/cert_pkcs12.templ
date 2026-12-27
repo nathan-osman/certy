@@ -1,0 +1,47 @@
+package pages
+
+import (
+	"fmt"
+	"github.com/nathan-osman/certy/storage"
+	"github.com/nathan-osman/certy/templates/components"
+)
+
+templ CertPKCS12(form any, cert *storage.Certificate) {
+	@Form(
+		&FormParams{
+			BaseParams: &BaseParams{
+				Title: "New Certificate",
+				Desc:  fmt.Sprintf("Export %s and its private key in PKCS#12 format", cert.X509.Subject.CommonName),
+			},
+			Form: form,
+		},
+	) {
+		<p class="text-muted">
+			PKCS#12 files include both the certificate and its private key. To enhance security, the file is encrypted with a passphrase that will be required on import.
+		</p>
+		<div class="row">
+			<div class="col-md-6">
+				@components.Input(
+					&components.FieldParams{
+						Name:        "Password",
+						Label:       "Password",
+						Placeholder: "e.g. SuperSecret123!",
+						Required:    true,
+						Autofocus:   true,
+					},
+				)
+				<p class="form-text">
+					Some older devices (including older Android releases) don't support more modern algorithms like SHA-256. This option forces the use of older algorithms and increases compatibility at the expense of weaker security. Use only when needed.
+				</p>
+				<div class="mb-4">
+					@components.Checkbox(
+						&components.FieldParams{
+							Name:  "UseLegacy",
+							Label: "Use legacy hash and cipher for older devices",
+						},
+					)
+				</div>
+			</div>
+		</div>
+	}
+}

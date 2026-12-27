@@ -1,0 +1,249 @@
+package pages
+
+import (
+	"crypto/x509/pkix"
+	"fmt"
+	"github.com/nathan-osman/certy/storage"
+	"github.com/nathan-osman/certy/templates/components"
+	"github.com/nathan-osman/certy/templates/util"
+	"strings"
+	"time"
+)
+
+const (
+	durDay  = 24 * time.Hour
+	durYear = 365 * durDay
+)
+
+func combineAddress(name pkix.Name) string {
+	parts := []string{}
+	for _, v := range [][]string{
+		name.StreetAddress,
+		name.Locality,
+		name.Province,
+		name.Country,
+		name.PostalCode,
+	} {
+		if len(v) > 0 {
+			parts = append(parts, v[0])
+		}
+	}
+	return strings.Join(parts, ", ")
+}
+
+func formatDuration(v time.Duration) string {
+	switch {
+	case v < durDay:
+		return fmt.Sprintf("%dh", v/time.Hour)
+	case v < durYear:
+		return fmt.Sprintf("%dd", v/durDay)
+	default:
+		return fmt.Sprintf("%dy", v/durYear)
+	}
+}
+
+templ certName(name pkix.Name) {
+	{ name.CommonName }
+	if len(name.Organization) != 0 {
+		&mdash;
+		<span class="text-muted">{ name.Organization[0] }</span>
+	}
+	if len(name.Country) != 0 || len(name.Province) != 0 || len(name.Locality) != 0 {
+		<div class="text-muted">{ combineAddress(name) }</div>
+	}
+}
+
+templ certTable(cert *storage.Certificate) {
+	<table class="table table-striped">
+		<tbody>
+			<tr>
+				<th>SHA-256 fingerprint:</th>
+				<td class="copyable" data-value={ cert.Fingerprint }>
+					{ cert.Fingerprint[:16] }&mldr;
+				</td>
+			</tr>
+			<tr>
+				<th>Serial</th>
+				<td>{ cert.X509.SerialNumber.String() }</td>
+			</tr>
+			<tr>
+				<th>Common name:</th>
+				<td>@certName(cert.X509.Subject)</td>
+			</tr>
+			<tr>
+				<th>Issued by:</th>
+				<td>@certName(cert.X509.Issuer)</td>
+			</tr>
+			<tr>
+				<th>Valid from:</th>
+				<td>{ cert.X509.NotBefore.Format(util.DateFormat) }</td>
+			</tr>
+			<tr>
+				<th>Valid to:</th>
+				<td>
+					<span
+						if cert.IsExpired() {
+							class="text-danger"
+						}
+					>
+						{ cert.X509.NotAfter.Format(util.DateFormat) }
+					</span>
+					<span class="text-muted">
+						&nbsp;
+						(duration: { formatDuration(cert.X509.NotAfter.Sub(cert.X509.NotBefore)) })
+					</span>
+				</td>
+			</tr>
+			<tr>
+				<th>Certificate authority:</th>
+				<td>
+					if cert.X509.IsCA {
+						yes
+					} else {
+						no
+					}
+				</td>
+			</tr>
+			if cert.KeyParams != nil {
+				<tr>
+					<th>Key type:</th>
+					<td>{ cert.KeyParams.String() }</td>
+				</tr>
+			}
+			<tr>
+				<th>Key usage:</th>
+				<td>
+					for _,u := range cert.KeyUsage() {
+						<div>{ u }</div>
+					}
+				</td>
+			</tr>
+			if len(cert.X509.DNSNames) != 0 {
+				<tr>
+					<th>SANs:</th>
+					<td>
+						for _,n := range cert.X509.DNSNames {
+							<div>{ n }</div>
+						}
+					</td>
+				</tr>
+			}
+			if cert.X509.IsCA {
+				<tr>
+					<th>Maximum path length:</th>
+					<td>
+						if cert.X509.MaxPathLen == -1 {
+							<span class="text-muted">unset</span>
+						} else {
+							{ cert.X509.MaxPathLen }
+						}
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+templ certInfo(cert *storage.Certificate) {
+	<div class="card">
+		<div class="card-header">
+			Certificate Information
+		</div>
+		<div class="card-body">
+			<p class="card-text">
+				The table below lists the properties of the X.509 certificate.
+			</p>
+			@certTable(cert)
+			<form method="post" action={ "/" + cert.Path + "/validate" } class="buttons">
+				<button type="submit" class="btn btn-primary">
+					Validate
+				</button>
+			</form>
+		</div>
+	</div>
+}
+
+templ certChildren(cert *storage.Certificate) {
+	<div class="card">
+		<div class="card-header">Child Certificates</div>
+		<div class="card-body">
+			<p class="card-text">Certificates signed by this one are displayed below.</p>
+			@components.Table(cert.Children, cert.Path)
+		</div>
+	</div>
+}
+
+templ exportForm(path, name, label string) {
+	<form method="post" action={ "/" + path + "/export?f=" + name }>
+		<button type="submit" class="btn btn-primary w-100">
+			{ label }
+		</button>
+	</form>
+}
+
+templ certExport(cert *storage.Certificate) {
+	<div class="card">
+		<div class="card-header">Export</div>
+		<div class="card-body">
+			<p class="card-text">Use the buttons below to export the certificate and / or private key.</p>
+			<div class="d-grid gap-2">
+				@exportForm(cert.Path, "cert_pem", "Certificate (PEM)")
+				@exportForm(cert.Path, "cert_der", "Certificate (DER)")
+				@exportForm(cert.Path, "cert_pkcs7", "Certificate (PKCS#7)")
+				if len(cert.Parents) > 1 {
+					@exportForm(cert.Path, "chain_pem", "Certificate chain (PEM)")
+				}
+				if cert.KeyParams != nil {
+					<a href={ "/" + cert.Path + "/pkcs12" } class="btn btn-primary">
+						PKCS#12
+					</a>
+					@exportForm(cert.Path, "pub_key", "Public key")
+					@exportForm(cert.Path, "priv_key", "Private key")
+				}
+			</div>
+		</div>
+	</div>
+}
+
+templ certActions(cert *storage.Certificate) {
+	<div class="card">
+		<div class="card-header">Actions</div>
+		<div class="card-body">
+			<p class="card-text">
+				The following actions are available for the certificate:
+			</p>
+			<a href={ "/" + cert.Path + "/delete" } class="btn btn-danger w-100">Delete</a>
+		</div>
+	</div>
+}
+
+templ CertView(cert *storage.Certificate) {
+	@Base(
+		&BaseParams{
+			Title: cert.X509.Subject.CommonName,
+			Desc:  "View and manage this certificate and its children",
+		},
+	) {
+		if cert.IsExpired() {
+			<div class="alert alert-danger">
+				This certificate has expired and is no longer valid.
+			</div>
+		}
+		<div class="row g-4">
+			<div class="col-md-9">
+				<div class="d-grid gap-4">
+					@certInfo(cert)
+					if cert.MaySign() {
+						@certChildren(cert)
+					}
+				</div>
+			</div>
+			<div class="col-md-3">
+				<div class="d-grid gap-4">
+					@certExport(cert)
+					@certActions(cert)
+				</div>
+			</div>
+		</div>
+	}
+}

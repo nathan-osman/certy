@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/flosch/pongo2/v6"
 	"github.com/gin-gonic/gin"
 	"github.com/nathan-osman/certy/storage"
 	"github.com/nathan-osman/certy/templates/pages"
@@ -16,9 +15,8 @@ var (
 )
 
 func (s *Server) e404Handler(c *gin.Context) {
-	c.HTML(http.StatusNotFound, "404.html", pongo2.Context{
-		"title": "Page Not Found",
-		"desc":  "The page you are attempting to view does not exist",
+	c.Render(http.StatusNotFound, &templRenderer{
+		component: pages.Error404(),
 	})
 }
 
@@ -52,11 +50,9 @@ func (s *Server) certView(c *gin.Context, p string) {
 	if err != nil {
 		panic(err)
 	}
-	c.HTML(http.StatusOK, "cert_view.html", pongo2.Context{
-		"title":          v.X509.Subject.CommonName,
-		"desc":           "View and manage this certificate and its children",
-		"cert":           v,
-		"combineAddress": combineAddress,
+	c.Render(http.StatusOK, &templRenderer{
+		component: pages.CertView(),
+		cert:      v,
 	})
 }
 
@@ -104,17 +100,9 @@ func (s *Server) certNew(c *gin.Context, p string) {
 			form.AllowChaining = true
 		}
 	}
-	var desc string
-	if cert != nil {
-		desc = fmt.Sprintf(
-			"Create a new certificate signed by %s",
-			cert.X509.Subject.CommonName,
-		)
-	} else {
-		desc = "Create a new root certificate"
-	}
 	c.Render(http.StatusOK, &templRenderer{
-		component: pages.CertNew(form, desc, cert),
+		component: pages.CertNew(form),
+		cert:      cert,
 	})
 }
 
@@ -127,12 +115,9 @@ func (s *Server) certValidate(c *gin.Context, p string) {
 	if err != nil {
 		panic(err)
 	}
-	c.HTML(http.StatusOK, "cert_validate.html", pongo2.Context{
-		"title":   "Validation Results",
-		"desc":    "The results of your certificate validation are shown below",
-		"cert":    v,
-		"results": r,
-		"page":    "Validation",
+	c.Render(http.StatusOK, &templRenderer{
+		component: pages.CertValidate(r),
+		cert:      v,
 	})
 }
 
@@ -195,16 +180,9 @@ func (s *Server) certPKCS12(c *gin.Context, p string) {
 		downloadCert(c, "application/x-pkcs12", b, v, "", "p12")
 		return
 	}
-	desc := fmt.Sprintf(
-		"Export %s and its private key in PKCS#12 format",
-		v.X509.Subject.CommonName,
-	)
-	c.HTML(http.StatusOK, "cert_pkcs12.html", pongo2.Context{
-		"title": "Export PKCS#12",
-		"desc":  desc,
-		"cert":  v,
-		"form":  form,
-		"page":  "Export PKCS#12",
+	c.Render(http.StatusOK, &templRenderer{
+		component: pages.CertPKCS12(form),
+		cert:      v,
 	})
 }
 
@@ -230,10 +208,8 @@ func (s *Server) certDelete(c *gin.Context, p string) {
 		}
 		return
 	}
-	c.HTML(http.StatusOK, "cert_delete.html", pongo2.Context{
-		"title": fmt.Sprintf("Delete %s", v.X509.Subject.CommonName),
-		"desc":  "Delete certificate and private key",
-		"cert":  v,
-		"page":  "Delete",
+	c.Render(http.StatusOK, &templRenderer{
+		component: pages.CertDelete(),
+		cert:      v,
 	})
 }
